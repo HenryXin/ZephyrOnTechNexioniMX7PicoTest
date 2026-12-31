@@ -1,0 +1,9 @@
+# Build output from sht40-m4/build.sh
+/sht40-m4/out/
+
+# Local rollback copies saved by sht40-m4/build.sh --deploy
+/sht40-m4/backup/
+
+# Python bytecode
+__pycache__/
+*.py[cod]

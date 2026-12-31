@@ -1,0 +1,57 @@
+/*
+ * SHT40 on i.MX7D I2C2, brought out on the PICO-PI 40-pin header:
+ *   JP8_27 SDA (UART2_TX_DATA pad, ball L6)
+ *   JP8_28 SCL (UART2_RX_DATA pad, ball L5)
+ */
+
+/ {
+	soc {
+		/*
+		 * Last 4 KB of TCMU, shared with Linux. The 4 KB below is
+		 * claimed by the Linux device tree and left unused.
+		 * M4 view 0x20007000, A7 view 0x00807000.
+		 */
+		sht40_shm: memory@20007000 {
+			compatible = "zephyr,memory-region";
+			reg = <0x20007000 DT_SIZE_K(4)>;
+			zephyr,memory-region = "SHT40_SHM";
+		};
+	};
+};
+
+/* Leave the top 8 KB of TCMU to the Linux device tree. */
+&tcmu_sys {
+	reg = <0x20000000 DT_SIZE_K(24)>;
+};
+
+&pinctrl {
+	/* The stock i2c2_default group uses pads that carry SPI on this board. */
+	i2c2_jp8: i2c2_jp8 {
+		group0 {
+			pinmux = <&mx7d_pad_uart2_rx_data__i2c2_scl>,
+				 <&mx7d_pad_uart2_tx_data__i2c2_sda>;
+			/* Same pad setup Linux uses for this bus (0x7f). */
+			bias-pull-up;
+			bias-pull-up-value = "100k";
+			input-schmitt-enable;
+			slew-rate = "slow";
+			drive-strength = "x6";
+			input-enable;
+		};
+	};
+};
+
+&i2c2 {
+	pinctrl-0 = <&i2c2_jp8>;
+	pinctrl-names = "default";
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+	status = "okay";
+
+	sht40: sht4x@44 {
+		compatible = "sensirion,sht4x";
+		reg = <0x44>; /* 0x44 for SHT40-AD1B, 0x45 for SHT40-BD1B */
+		repeatability = <2>; /* high precision */
+		zephyr,deferred-init;
+		status = "okay";
+	};
+};

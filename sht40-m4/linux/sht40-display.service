@@ -1,0 +1,14 @@
+[Unit]
+Description=SHT40 readings from the Cortex-M4
+After=dbus.service
+ConditionPathExists=/sys/devices/platform/soc/807000.sram/807000.sram
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/bin/sht40_display.py --gui
+Environment=NO_AT_BRIDGE=1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

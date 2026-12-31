@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "SHT40 M4 application"
+
+config APP_SAMPLE_PERIOD_MS
+	int "Time between measurements in milliseconds"
+	range 200 60000
+	default 1000
+
+config APP_SIMULATE
+	bool "Publish simulated readings instead of reading the SHT40"
+	help
+	  Test mode for checking the M4 to Linux path without a sensor.
+	  Simulated readings are flagged in the shared memory block and
+	  shown as simulated on Linux.
+
+source "Kconfig.zephyr"
